@@ -20,6 +20,11 @@ async function api(page,path,method='GET',body){return page.evaluate(async({path
 },{path,method,body});}
 async function login(page,user,secret){
  await page.goto(origin);await page.waitForFunction(()=>!logoutPending);
+ // A restored own fixture session hides the sign-in form. Revoke only that
+ // expected synthetic identity, reload, then genuinely test password login.
+ const existing=await api(page,'/me');
+ if(existing.status===200){assert.equal(JSON.parse(existing.body).username,user);assert.equal((await api(page,'/logout','POST')).status,200);await page.reload();}
+ else assert.equal(existing.status,401);
  for(let attempt=0;attempt<2;attempt++){
   await page.locator('#username').fill(user);await page.locator('#password').fill(secret);
   const pending=page.waitForResponse(r=>new URL(r.url()).pathname==='/login');
@@ -102,30 +107,31 @@ async function round(admin,index,mode){
 }
 async function history(admin,context){
  await admin.addInitScript(()=>{window.__r5Persisted=false;addEventListener('pageshow',event=>{window.__r5Persisted=event.persisted;});});
- const item={name:'administrator_actual_bfcache',passed:false};
+ const item={name:'administrator_actual_bfcache',passed:false,phase:'login'};
+ const second={name:'administrator_other_tab_logout_history',passed:false,executed:false};
  try{
   await login(admin,'admin',process.env.SFD_R1_FIXTURE_PASSWORD);await admin.locator('#registrationAdminPanel').waitFor({state:'visible'});
-  const issued=admin.waitForResponse(r=>new URL(r.url()).pathname==='/admin/registration-invitations'&&r.request().method()==='POST');
+  item.phase='issue';const issued=admin.waitForResponse(r=>new URL(r.url()).pathname==='/admin/registration-invitations'&&r.request().method()==='POST');
   await admin.locator('#registrationIssue').click();assert.equal((await issued).status(),201);await admin.locator('#registrationReceipt').waitFor({state:'visible'});
-  await admin.goto(origin+'/join');const fresh=admin.waitForResponse(r=>new URL(r.url()).pathname==='/me');await admin.goBack();
-  item.persisted=await admin.evaluate(()=>window.__r5Persisted===true);item.receipt_cleared=await admin.locator('#registrationURL').inputValue()==='';
-  item.fresh_identity=(await fresh).status()===200;item.passed=item.persisted&&item.receipt_cleared&&item.fresh_identity;
-  const second={name:'administrator_other_tab_logout_history',passed:false};
-  await admin.goto(origin+'/join');const other=await context.newPage();await other.goto(origin);assert.equal((await api(other,'/logout','POST')).status,200);await other.close();
-  const rejected=admin.waitForResponse(r=>new URL(r.url()).pathname==='/me');await admin.goBack();await admin.locator('#loginScreen').waitFor({state:'visible'});
+  item.phase='restore';await admin.goto(origin+'/join');const fresh=admin.waitForResponse(r=>new URL(r.url()).pathname==='/me');await admin.goBack({waitUntil:'commit'});
+  item.fresh_identity=(await fresh).status()===200;item.persisted=await admin.evaluate(()=>window.__r5Persisted===true);item.receipt_cleared=await admin.locator('#registrationURL').inputValue()==='';
+  item.passed=item.persisted&&item.receipt_cleared&&item.fresh_identity;item.phase='complete';second.executed=true;
+  second.phase='other_tab_logout';await admin.goto(origin+'/join');const other=await context.newPage();await other.goto(origin);assert.equal((await api(other,'/logout','POST')).status,200);await other.close();
+  const rejected=admin.waitForResponse(r=>new URL(r.url()).pathname==='/me');await admin.goBack({waitUntil:'commit'});await admin.locator('#loginScreen').waitFor({state:'visible'});
   second.persisted=await admin.evaluate(()=>window.__r5Persisted===true);second.fresh_identity_rejected=(await rejected).status()===401;
   second.authority_cleared=await admin.locator('#registrationURL').inputValue()===''&&!await admin.locator('#registrationAdminPanel').isVisible();
-  second.passed=second.fresh_identity_rejected&&second.authority_cleared;report.history.push(second);
- }catch(error){item.failure=failure(error);}finally{report.history.push(item);}
- const recipient={name:'recipient_actual_bfcache',passed:false};const guest=await browser.newContext();const page=await guest.newPage();observe(page);
+  second.passed=second.fresh_identity_rejected&&second.authority_cleared;second.phase='complete';
+ }catch(error){(second.executed?second:item).failure=failure(error);}finally{report.history.push(item,second);}
+ const recipient={name:'recipient_actual_bfcache',passed:false,phase:'administrator_login'};const guest=await browser.newContext();const page=await guest.newPage();observe(page);
  try{
   await login(admin,'admin',process.env.SFD_R1_FIXTURE_PASSWORD);const url=await issue(admin);
   await page.addInitScript(()=>{window.__r5Persisted=false;addEventListener('pageshow',event=>{window.__r5Persisted=event.persisted;});});
-  await page.goto(url);await page.locator('#joinStart').click();await page.locator('#joinPassword').fill(password);
-  await page.goto(origin);await page.goBack();recipient.persisted=await page.evaluate(()=>window.__r5Persisted===true);
+  recipient.phase='navigate';await page.goto(url);await page.locator('#joinStart').click();await page.locator('#joinPassword').fill(password);
+  await page.goto(origin);recipient.phase='restore';await page.goBack({waitUntil:'commit'});
+  await page.waitForFunction(()=>window.__r5Persisted===true,{},{timeout:5000});recipient.persisted=await page.evaluate(()=>window.__r5Persisted===true);
   recipient.authority_cleared=!await page.locator('#joinStart').isVisible()&&await page.locator('#joinPassword').inputValue()==='';
-  recipient.passed=recipient.persisted&&recipient.authority_cleared;
- }catch(error){recipient.failure=failure(error);}finally{await guest.close();report.history.push(recipient);}
+  recipient.passed=recipient.persisted&&recipient.authority_cleared;recipient.phase='complete';
+ }catch(error){recipient.failure=failure(error);recipient.persisted=await page.evaluate(()=>window.__r5Persisted===true).catch(()=>false);}finally{await guest.close();report.history.push(recipient);}
 }
 async function main(){
  const launch={env:{...process.env,HOME:join(root,'r4-browser-home')},args:['--host-resolver-rules=MAP sfd.fixture.test 127.0.0.1','--no-proxy-server']};

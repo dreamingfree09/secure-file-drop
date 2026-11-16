@@ -731,3 +731,29 @@ receipts independently so a later trial cannot overwrite an earlier failure.
 Add phase-only diagnostics; no user/file/credential values enter reports.
 The first source's hosted results remain pending and will be retained even
 where superseded by this more precise qualification. No app behavior changed.
+
+
+### R5 first executed qualification - release failures retained
+
+Run43789244021/source1ebca72 executed four normal fresh-account/native-byte
+round trips and a1500ms upload-response delay successfully. Deliberate response
+loss after a real HTTP200 left a committed/native-hashed file with byte-equal
+download and manual refresh recovery, but UI falsely reported failure and
+issued no automatic readback. This is a distinct confirmed scenario/gap, not
+a proven explanation or fix of Issue68's original historical timeout.
+
+BFCache qualification did not execute successfully: the fixture tried to fill
+a login form hidden by an already restored own administrator session. Its
+last fixed-route receipts show successful /me/issuer calls without a new login.
+Correct only the owned test login setup: verify the expected synthetic identity,
+revoke that fixture session, reload and genuinely enter its password. Use
+navigation commit followed by fresh identity/persisted-event observation.
+Record an unexecuted dependent history case as failed/unexecuted, never a pass.
+The original checker stopped on history count2 instead of3; retain that failure.
+The independent paired fixture restore completed before the final gate failed.
+
+Artifact14191444986/source1ebca72 archive SHA256
+781d1d76b699fb225c999f3988ea6cda0bbe0cfd035fb1eae20f97dcb939a5f2
+and report SHA2568a58d57f44ac08f11ba97b4b24a5c04f64fd56f32814d8d4ee6315990c61bb34
+were verified before readback. No app correction, TLS bypass or host action
+was made; actual BFCache and final qualification remain pending new source.
