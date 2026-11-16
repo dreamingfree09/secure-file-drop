@@ -403,3 +403,22 @@ verification; no role/quota selector or email fallback. Source and synthetic
 tests are implemented; final hosted results and SHA belong in the draft PR.
 Independent Aether acceptance remains pending. No protected merge/deployment,
 original engine/WSL/PKI/data/backup or Railway/Rorschach operation is authorised.
+
+
+## 2026-11-16 - R5 source and host qualification
+
+Verified normal PR67 mergec2b2900503381c6bce3d2ba677f54ee5ae23be85, ordered
+parents9e368c4/a169d72 and accepted treefeeeb699. All five actual-master
+workflows43786345280/286/307/330/387 and12 jobs passed; actual source/security,
+Windows143/27/291/17, managed and1/10GiB transfer evidence read back.
+The [separate R5 assessment](RORSCHACH_R5_QUALIFICATION.md) preserves source
+readiness versus infrastructure/production NO-GO. Authenticated Rorschach
+access is unavailable; no host command or accepted preflight was executed.
+Public normal-TLS GET still530; no precise tunnel cause is established.
+
+Dedicated worker adds only disposable hosted qualification and documents
+recovery/capacity/timeout gates. Six small fresh-user transfers, real delayed
+and lost responses and observed BFCache are pending exact-head execution; no
+claimed fix of Issue68's unknown historical cause. No software installation
+on Owner infrastructure, original-engine/VM/storage/trust/Railway mutation,
+large-file test or deployment. Exact source/outcomes belong in producer PR.

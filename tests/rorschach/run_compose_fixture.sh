@@ -275,3 +275,6 @@ if [[ "${SFD_R2_HOSTED_FIXTURE:-0}" == 1 ]]; then
 fi
 "${restore[@]}" stop
 echo "PASS: paired database/object restore into a new project; original disposable services remain stopped"
+if [[ "${SFD_R5_FIXTURE:-0}" == 1 ]]; then
+    node tests/release/check.cjs "$root/r5-qualification.json"
+fi

@@ -253,6 +253,8 @@ def main():
     assert sql("SELECT count(*) FROM registration_invitation_audit WHERE event='redeemed'") == sql("SELECT count(*) FROM users WHERE registration_method='administrator_invitation'")
     assert sql("SELECT count(*) FROM users WHERE username='r4_browser_user' AND registration_method='administrator_invitation'") == '1'
     login('admin', admin=True)
+    if os.environ.get('SFD_R5_FIXTURE') == '1':
+        subprocess.run(['node', 'tests/release/browser.cjs'], check=True)
     for _ in range(20):
         connection = https.connection()
         try:

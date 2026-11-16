@@ -357,3 +357,14 @@ registration, ordinary10GiB accounts, digest-only capability/audit storage and
 atomic one-use redemption. Current source/hosted result identities belong in
 the separate draft PR; independent review/integration remain pending. Preserve
 default schema13/14/15, existing records, deployment and recovery boundaries.
+
+
+## 2026-11-16 - R5 release qualification
+
+Accepted application masterc2b2900 and its12 actual-master jobs verified.
+[Host/recovery/large-file assessment](RORSCHACH_R5_QUALIFICATION.md) records
+installation NO-GO: no authenticated host/dedicated allocation, off-host
+restore, qualified public route or50/100GiB execution. Issue68 and explicit
+BFCache remain gates; new source-pinned bounded hosted tests collect real
+response/timing/state evidence without secrets. Independent Aether review
+and actual outcomes remain separate from source implementation.

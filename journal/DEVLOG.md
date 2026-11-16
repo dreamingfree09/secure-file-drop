@@ -689,3 +689,29 @@ this discrepancy. Preserve both outcomes. Add only a bounded fixed-path/status
 receipt and boolean/count UI-state diagnostic on failure; never print complete
 URLs, query strings, bodies, headers, passwords or tokens. All existing browser
 and HTTP assertions remain unchanged. Cause and final acceptance are pending.
+
+
+## 2026-11-16 - R5 source/infrastructure qualification
+
+Owner authorises read-only host discovery, qualification and preparation,
+not provisioning/install/network changes/data moves/deployment. Verified
+PR67 normal mergec2b2900 against ordered9e368c4/a169d72 parents and accepted
+feeeb699 tree. Five actual-master workflows and12 jobs passed, with actual
+Windows/backend/native/security/managed/resumable evidence read back.
+
+No configured Windows SSH profile/agent/PuTTY session was found. Computer Use
+listed windows then stopped because browser URL could not be safely verified;
+no alternative credential/profile inspection or host-side execution followed.
+Accepted PR56 preflight source remains unchanged and unexecuted on Rorschach.
+One normal-TLS public GET returned530 on2026-11-16T01:48:23Z; no specific
+1xxx tunnel cause or host state is proven. Minimum first Owner command is
+pveversion -v in the existing trusted Proxmox node Shell, not WSL/Windows.
+
+Prepared explicit host/VM/allocation/failure-domain/recovery gates and bounded
+CI qualification: six new ordinary accounts/small files, real upload response
+delay/loss after200 and true pageshow.persisted observation with full Chromium.
+No application source/credentials/quotas are changed. Source pins, privacy
+unit tests, diagnostics, exact observed outcomes and any failures belong in
+the PR. Final gate checker fails after paired fixture recovery if any release
+condition is unmet; collection success is not release acceptance. Original
+Issue68 cause remains unknown even if an injected failure exposes a gap.
