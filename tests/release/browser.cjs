@@ -43,15 +43,15 @@ async function register(page,url,user){
  await page.locator('#joinSignIn').waitFor({state:'visible'});await login(page,user,password);
  const who=JSON.parse((await api(page,'/me')).body);assert.equal(who.is_admin,false);assert.equal(who.environment_admin,false);
 }
-function observe(page){page.on('response',response=>trace.record(response.url(),response.status()));}
+function observe(page,local){page.on('response',response=>{trace.record(response.url(),response.status());local?.record(response.url(),response.status());});}
 async function round(admin,index,mode){
  const context=await browser.newContext({viewport:index%2?{width:390,height:844}:{width:1280,height:900},acceptDownloads:true});
- const page=await context.newPage();observe(page);
+ const page=await context.newPage(),local=evidence(origin);observe(page,local);
  const outcome={index,mode,passed:false};const started=performance.now();let cdp;
  try{
   const user='r5_fixture_'+index,filename='r5-owned-'+index+'.txt',payload=Buffer.from(('Bounded synthetic R5 round '+index+'.\n').repeat(64));
   const expected=createHash('sha256').update(payload).digest('hex');
-  await register(page,await issue(admin),user);
+  outcome.phase='registration';await register(page,await issue(admin),user);
   let pausedResolve;const paused=new Promise(resolve=>pausedResolve=resolve);let responseAt=0,automaticReads=0;
   page.on('request',request=>{const url=new URL(request.url());if(responseAt&&performance.now()>=responseAt&&url.origin===origin&&url.pathname==='/user/files')automaticReads++;});
   if(mode!=='normal'){
@@ -60,15 +60,15 @@ async function round(admin,index,mode){
    cdp.on('Fetch.requestPaused',async event=>{
     try{
      if(event.responseStatusCode!==200){await cdp.send('Fetch.continueRequest',{requestId:event.requestId});pausedResolve({status:event.responseStatusCode||0});return;}
-     responseAt=performance.now();
+     responseAt=performance.now();outcome.intercepted_http200=true;
      if(mode==='delayed')await sleep(1500);
      if(mode==='lost_response')await cdp.send('Fetch.failRequest',{requestId:event.requestId,errorReason:'ConnectionClosed'});
      else await cdp.send('Fetch.continueRequest',{requestId:event.requestId});
      pausedResolve({status:event.responseStatusCode});
-    }catch{pausedResolve({status:0});}
+    }catch{outcome.interception_error=true;pausedResolve({status:0});}
    });
   }
-  const uploadStarted=performance.now();await page.locator('#fileInput').setInputFiles({name:filename,mimeType:'text/plain',buffer:payload});
+  outcome.phase='upload';const uploadStarted=performance.now();await page.locator('#fileInput').setInputFiles({name:filename,mimeType:'text/plain',buffer:payload});
   if(mode==='lost_response'){
    const event=await Promise.race([paused,sleep(30000).then(()=>({status:0}))]);assert.equal(event.status,200);
    await page.waitForFunction(()=>!uploadInProgress);await sleep(2000);
@@ -81,7 +81,7 @@ async function round(admin,index,mode){
    if(mode==='delayed'){const event=await paused;assert.equal(event.status,200);assert.ok(outcome.receipt_ms>=1500);}
   }
   if(cdp){await cdp.send('Fetch.disable');await cdp.detach();cdp=null;}
-  const readback=await api(page,'/user/files');assert.equal(readback.status,200);
+  outcome.phase='readback';const readback=await api(page,'/user/files');assert.equal(readback.status,200);
   const files=JSON.parse(readback.body),own=files.find(row=>row.orig_name===filename);assert.ok(own);assert.equal(own.sha256_hex,expected);
   outcome.committed_and_hashed=true;assert.ok(files.every(row=>row.orig_name!== 'rorschach-fixture.txt'));
   if(mode==='lost_response'){
@@ -89,16 +89,16 @@ async function round(admin,index,mode){
    await page.waitForFunction(name=>Array.isArray(myFilesAll)&&myFilesAll.some(row=>row.orig_name===name),filename);
    outcome.manual_refresh_recovers=true;
   }
-  const link=await api(page,'/links','POST',{id:own.id,ttl_seconds:3600,share_page:true});assert.equal(link.status,200);
+  outcome.phase='download';const link=await api(page,'/links','POST',{id:own.id,ttl_seconds:3600,share_page:true});assert.equal(link.status,200);
   const download=await context.newPage();observe(download);
   try{await download.goto(JSON.parse(link.body).url);const pending=download.waitForEvent('download');await download.getByRole('button',{name:'Download file',exact:true}).click();
    assert.deepEqual(readFileSync(await(await pending).path()),payload);outcome.byte_equal_download=true;
   }finally{await download.close();}
-  outcome.passed=mode!=='lost_response'||(!outcome.ui_false_failure&&outcome.automatic_readback);
+  outcome.passed=mode!=='lost_response'||(!outcome.ui_false_failure&&outcome.automatic_readback);outcome.phase='complete';
  }catch(error){outcome.failure=failure(error);
   outcome.state=await page.evaluate(()=>({authenticated:typeof isLoggedIn!=='undefined'&&isLoggedIn,
    upload_active:typeof uploadInProgress!=='undefined'&&uploadInProgress,receipt:document.querySelector('#linkContainer')?.classList.contains('show')===true})).catch(()=>({document_unavailable:true}));
- }finally{outcome.elapsed_ms=Math.round(performance.now()-started);if(cdp)await cdp.detach().catch(()=>{});await context.close();report.rounds.push(outcome);}
+ }finally{outcome.elapsed_ms=Math.round(performance.now()-started);if(cdp)await cdp.detach().catch(()=>{});await context.close();outcome.receipts=local.snapshot();report.rounds.push(outcome);}
 }
 async function history(admin,context){
  await admin.addInitScript(()=>{window.__r5Persisted=false;addEventListener('pageshow',event=>{window.__r5Persisted=event.persisted;});});
@@ -128,12 +128,17 @@ async function history(admin,context){
  }catch(error){recipient.failure=failure(error);}finally{await guest.close();report.history.push(recipient);}
 }
 async function main(){
- browser=await chromium.launch({channel:'chromium',ignoreDefaultArgs:['--disable-back-forward-cache'],
-  env:{...process.env,HOME:join(root,'r4-browser-home')},args:['--host-resolver-rules=MAP sfd.fixture.test 127.0.0.1','--no-proxy-server']});
- report.browser_version=browser.version();report.bfcache_default_disable_removed=true;
- const context=await browser.newContext();const admin=await context.newPage();observe(admin);
+ const launch={env:{...process.env,HOME:join(root,'r4-browser-home')},args:['--host-resolver-rules=MAP sfd.fixture.test 127.0.0.1','--no-proxy-server']};
+ // Preserve the original R4 browser mode for Issue68 repetition.
+ browser=await chromium.launch(launch);report.reliability_browser_version=browser.version();report.reliability_mode='r4_headless_shell';
+ let context=await browser.newContext();let admin=await context.newPage();observe(admin);
  await login(admin,'admin',process.env.SFD_R1_FIXTURE_PASSWORD);
  for(let index=1;index<=6;index++)await round(admin,index,index===3?'delayed':index===4?'lost_response':'normal');
+ await context.close();await browser.close();
+ // Use a separate full Chromium process for actual BFCache, not the shell.
+ browser=await chromium.launch({...launch,channel:'chromium',ignoreDefaultArgs:['--disable-back-forward-cache']});
+ report.history_browser_version=browser.version();report.bfcache_default_disable_removed=true;
+ context=await browser.newContext();admin=await context.newPage();observe(admin);
  await history(admin,context);await context.close();
  report.gates=[{name:'fresh_normal_round_trips',passed:report.rounds.filter(row=>row.mode==='normal').length===4&&report.rounds.filter(row=>row.mode==='normal').every(row=>row.passed)},
   {name:'delayed_upload_response',passed:report.rounds.some(row=>row.mode==='delayed'&&row.passed)},

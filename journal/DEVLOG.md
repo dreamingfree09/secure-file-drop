@@ -715,3 +715,19 @@ unit tests, diagnostics, exact observed outcomes and any failures belong in
 the PR. Final gate checker fails after paired fixture recovery if any release
 condition is unmet; collection success is not release acceptance. Original
 Issue68 cause remains unknown even if an injected failure exposes a gap.
+
+
+### R5 Owner host availability and distinct browser modes
+
+Owner confirms Rorschach is not up yet. No console command is needed now;
+read-only host qualification remains blocked on actual availability. No
+power/start/provision operation is authorised or attempted. Source assessment
+notes the incomplete service resource budget: only backend has a512MiB/128PID
+cap; PostgreSQL/RustFS/proxy do not have explicit CPU/memory caps here.
+
+Keep original R4 headless-shell mode for Issue68 repeat trials, and use a
+separate full Chromium process for actual BFCache. Bound per-round response
+receipts independently so a later trial cannot overwrite an earlier failure.
+Add phase-only diagnostics; no user/file/credential values enter reports.
+The first source's hosted results remain pending and will be retained even
+where superseded by this more precise qualification. No app behavior changed.
