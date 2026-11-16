@@ -1,0 +1,52 @@
+name: R5 bounded release qualification
+on:
+  push:
+    branches: [codex/rorschach-r5-qualification-20261116]
+  pull_request:
+    branches: [master]
+    paths:
+      - 'tests/release/**'
+      - 'tests/registration/runtime.py'
+      - 'tests/rorschach/run_compose_fixture.sh'
+      - '.github/workflows/rorschach-release-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Require exact owned source
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Prepare disposable hosted browser tools only
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3-tools
+          npm ci --prefix tests/browser --ignore-scripts
+          node tests/browser/node_modules/playwright-core/cli.js install chromium
+          node --test tests/release/*.test.cjs
+      - name: Collect bounded real HTTPS browser evidence, restore, then enforce release gates
+        env:
+          SFD_R4_FIXTURE: '1'
+          SFD_R5_FIXTURE: '1'
+        run: bash tests/rorschach/run_compose_fixture.sh
+      - name: Preserve credential-free qualification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r5-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sfd-rorschach.*/r5-qualification.json
+          if-no-files-found: error
+          retention-days: 14

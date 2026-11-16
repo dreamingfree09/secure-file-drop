@@ -689,3 +689,71 @@ this discrepancy. Preserve both outcomes. Add only a bounded fixed-path/status
 receipt and boolean/count UI-state diagnostic on failure; never print complete
 URLs, query strings, bodies, headers, passwords or tokens. All existing browser
 and HTTP assertions remain unchanged. Cause and final acceptance are pending.
+
+
+## 2026-11-16 - R5 source/infrastructure qualification
+
+Owner authorises read-only host discovery, qualification and preparation,
+not provisioning/install/network changes/data moves/deployment. Verified
+PR67 normal mergec2b2900 against ordered9e368c4/a169d72 parents and accepted
+feeeb699 tree. Five actual-master workflows and12 jobs passed, with actual
+Windows/backend/native/security/managed/resumable evidence read back.
+
+No configured Windows SSH profile/agent/PuTTY session was found. Computer Use
+listed windows then stopped because browser URL could not be safely verified;
+no alternative credential/profile inspection or host-side execution followed.
+Accepted PR56 preflight source remains unchanged and unexecuted on Rorschach.
+One normal-TLS public GET returned530 on2026-11-16T01:48:23Z; no specific
+1xxx tunnel cause or host state is proven. Minimum first Owner command is
+pveversion -v in the existing trusted Proxmox node Shell, not WSL/Windows.
+
+Prepared explicit host/VM/allocation/failure-domain/recovery gates and bounded
+CI qualification: six new ordinary accounts/small files, real upload response
+delay/loss after200 and true pageshow.persisted observation with full Chromium.
+No application source/credentials/quotas are changed. Source pins, privacy
+unit tests, diagnostics, exact observed outcomes and any failures belong in
+the PR. Final gate checker fails after paired fixture recovery if any release
+condition is unmet; collection success is not release acceptance. Original
+Issue68 cause remains unknown even if an injected failure exposes a gap.
+
+
+### R5 Owner host availability and distinct browser modes
+
+Owner confirms Rorschach is not up yet. No console command is needed now;
+read-only host qualification remains blocked on actual availability. No
+power/start/provision operation is authorised or attempted. Source assessment
+notes the incomplete service resource budget: only backend has a512MiB/128PID
+cap; PostgreSQL/RustFS/proxy do not have explicit CPU/memory caps here.
+
+Keep original R4 headless-shell mode for Issue68 repeat trials, and use a
+separate full Chromium process for actual BFCache. Bound per-round response
+receipts independently so a later trial cannot overwrite an earlier failure.
+Add phase-only diagnostics; no user/file/credential values enter reports.
+The first source's hosted results remain pending and will be retained even
+where superseded by this more precise qualification. No app behavior changed.
+
+
+### R5 first executed qualification - release failures retained
+
+Run43789244021/source1ebca72 executed four normal fresh-account/native-byte
+round trips and a1500ms upload-response delay successfully. Deliberate response
+loss after a real HTTP200 left a committed/native-hashed file with byte-equal
+download and manual refresh recovery, but UI falsely reported failure and
+issued no automatic readback. This is a distinct confirmed scenario/gap, not
+a proven explanation or fix of Issue68's original historical timeout.
+
+BFCache qualification did not execute successfully: the fixture tried to fill
+a login form hidden by an already restored own administrator session. Its
+last fixed-route receipts show successful /me/issuer calls without a new login.
+Correct only the owned test login setup: verify the expected synthetic identity,
+revoke that fixture session, reload and genuinely enter its password. Use
+navigation commit followed by fresh identity/persisted-event observation.
+Record an unexecuted dependent history case as failed/unexecuted, never a pass.
+The original checker stopped on history count2 instead of3; retain that failure.
+The independent paired fixture restore completed before the final gate failed.
+
+Artifact14191444986/source1ebca72 archive SHA256
+781d1d76b699fb225c999f3988ea6cda0bbe0cfd035fb1eae20f97dcb939a5f2
+and report SHA2568a58d57f44ac08f11ba97b4b24a5c04f64fd56f32814d8d4ee6315990c61bb34
+were verified before readback. No app correction, TLS bypass or host action
+was made; actual BFCache and final qualification remain pending new source.
