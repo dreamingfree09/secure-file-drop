@@ -1631,6 +1631,7 @@ async function uploadFile() {
         const failed = outcome === 'failed';
         if (failed) { legacyUploadPending.delete(uploadKey); queuedKeys.delete(uploadKey); }
         showAlert(uploadAlert, failed ? 'The server verified that this upload failed. No download link was created.' :
+          (outcome === 'pending' ? 'The server is still preparing or verifying this upload. ' : '') +
           'Upload result unconfirmed — refresh/check status; do not resubmit yet.', failed ? 'error' : 'warning');
         return;
       }

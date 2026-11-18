@@ -713,3 +713,13 @@ operation or original data was involved. Go is absent locally; Go/native/full
 backend/Windows/security/managed/resumable checks run in owned hosted CI. Final
 source and actual failures/passes belong to the canonical new draft PR handover.
 No merge, deployment, host command, network/trust/credential/backup operation.
+
+
+### R5-P1 same-document switch qualification
+
+Source review tightened the real account-switch case to retain the existing
+document, asserting its marker survives login, so navigation cannot hide an
+old-session async leak. Pending/stored readback now also identifies ongoing
+server verification while retaining the unconfirmed/no-resubmit outcome.
+The earlier da4e484 hosted runs remain retained; current exact-head execution
+must be distinguished from superseded source and test-merge identities.

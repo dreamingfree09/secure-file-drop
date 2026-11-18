@@ -18,8 +18,8 @@ async function api(page,path,method='GET',body){return page.evaluate(async({path
  const response=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
  return {status:response.status,body:await response.text(),retry:response.headers.get('Retry-After')};
 },{path,method,body});}
-async function login(page,user,secret){
- await page.goto(origin);await page.waitForFunction(()=>!logoutPending);
+async function login(page,user,secret,navigate=true){
+ if(navigate)await page.goto(origin);await page.waitForFunction(()=>!logoutPending);
  // A restored own fixture session hides the sign-in form. Revoke only that
  // expected synthetic identity, reload, then genuinely test password login.
  const existing=await api(page,'/me');

@@ -73,9 +73,13 @@ module.exports=async function uploads({browser,origin,password,login,register,is
       outcome.phase='upload';await page.locator('#fileInput').setInputFiles({name:'r5-negative-'+name+'.txt',mimeType:'text/plain',buffer:Buffer.from('Owned negative fixture.\n')});
       if(readbackFault==='hold'){
         await Promise.race([h.hook.readbackPaused,sleep(30000).then(()=>{throw Object.assign(Error(),{name:'TimeoutError'});})]);
-        outcome.phase='session_change';await page.locator('#logoutBtn').click();await page.locator('#loginScreen').waitFor({state:'visible'});
+        outcome.phase='session_change';await page.evaluate(()=>window.__r5SameDocument=true);
+        await page.locator('#logoutBtn').click();await page.locator('#loginScreen').waitFor({state:'visible'});
         await page.waitForFunction(()=>!logoutPending);
-        if(name==='account_switch_during_readback')await login(page,'r5_fixture_2',password);
+        if(name==='account_switch_during_readback'){
+          await login(page,'r5_fixture_2',password,false);
+          assert.equal(await page.evaluate(()=>window.__r5SameDocument),true);outcome.same_document_switch=true;
+        }
         h.hook.releaseReadback(true);await sleep(300);
         assert.equal(await page.locator('#linkContainer').evaluate(n=>n.classList.contains('show')),false);
         assert.equal(await page.locator('#downloadLink').inputValue(),'');
