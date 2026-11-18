@@ -469,6 +469,10 @@ func New(cfg Config) *Server {
 	}))
 	mux.Handle("/user/files", ownedFiles)
 	mux.HandleFunc("/user/files/", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			cfg.Auth.requireAuth(http.HandlerFunc(srv.UserFileStatusHandler)).ServeHTTP(w, r)
+			return
+		}
 		cfg.Auth.requireAuth(http.HandlerFunc(srv.UserDeleteFileHandler)).ServeHTTP(w, r)
 	})
 

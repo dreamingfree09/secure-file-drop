@@ -403,3 +403,17 @@ verification; no role/quota selector or email fallback. Source and synthetic
 tests are implemented; final hosted results and SHA belong in the draft PR.
 Independent Aether acceptance remains pending. No protected merge/deployment,
 original engine/WSL/PKI/data/backup or Railway/Rorschach operation is authorised.
+
+
+## 2026-11-18 — Issue70 upload outcome correction candidate
+
+Owner authorises SFD-R5-P1-UPLOAD-RECONCILIATION-20261118 on accepted master
+`c2b2900503381c6bce3d2ba677f54ee5ae23be85`, separate from preserved draft PR69.
+The [bounded recovery implementation](UPLOAD_RECOVERY.md) adds exact owner-scoped
+status readback, native/source size/digest verification, explicit unconfirmed
+outcomes and session/duplicate guards. The hosted-only CDP fixture now filters
+exact POST/ID and drains callbacks; any interception warning fails qualification.
+The producer PR owns final exact SHA and actual passing/failing CI evidence.
+Independent Aether review, integration and deployment remain separate; no merge
+is authorised. Rorschach is unavailable; no host command is requested. Original
+checkouts, engines, data, backups, PKI/trust and Railway remain untouched.

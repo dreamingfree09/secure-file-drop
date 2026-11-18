@@ -241,6 +241,8 @@ def main():
     print('PASS: both real PostgreSQL pre-COMMIT rollback and post-COMMIT lost acknowledgement reconciled; actual runtime login succeeds', flush=True)
     login('admin', admin=True)
     subprocess.run(['node', 'tests/registration/browser.cjs', 'journey'], check=True)
+    if os.environ.get('SFD_R5_FIXTURE') == '1':
+        subprocess.run(['node', 'tests/release/browser.cjs'], check=True)
     # Keep capabilities in process memory across a genuine backend recreation.
     restart_id, restart_token = invitation()
     restart_backend()
