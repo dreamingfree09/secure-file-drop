@@ -1,7 +1,7 @@
 name: R5-P1 upload reconciliation acceptance
 on:
   push:
-    branches: [codex/r5-p1-upload-reconciliation-20261118]
+    branches: [codex/r5-p1-upload-reconciliation-20261118, codex/r5-p2-security-gate-20261228]
   pull_request:
     branches: [master]
     paths:
@@ -11,6 +11,11 @@ on:
       - 'tests/registration/runtime.py'
       - 'tests/rorschach/run_compose_fixture.sh'
       - '.github/workflows/r5-p1-upload-reconciliation.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'Dockerfile.backend'
+      - 'deploy/rorschach/compose.yml'
+      - 'tests/quality/toolchain_contract.py'
 permissions:
   contents: read
 jobs:
@@ -32,6 +37,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Require fixed compiler and reachable-advisory gate before runtime regression
+        run: |
+          python3 -B tests/quality/toolchain_contract.py
+          go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
       - name: Prepare disposable hosted browser tools only
         run: |
           sudo apt-get update

@@ -6,7 +6,7 @@ Thank you for considering contributing to Secure File Drop! This document provid
 
 ### Prerequisites
 
-- Go 1.26.9 (pinned module toolchain)
+- Go 1.26.12 (pinned module toolchain)
 - Docker and Docker Compose
 - GCC (for building the native C hash utility)
 - OpenSSL development headers (`libssl-dev` or `openssl-dev`)

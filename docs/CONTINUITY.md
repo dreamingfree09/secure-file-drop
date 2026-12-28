@@ -417,3 +417,18 @@ The producer PR owns final exact SHA and actual passing/failing CI evidence.
 Independent Aether review, integration and deployment remain separate; no merge
 is authorised. Rorschach is unavailable; no host command is requested. Original
 checkouts, engines, data, backups, PKI/trust and Railway remain untouched.
+
+
+## 2026-12-28 — R5-P2 master security gate failed; correction candidate
+
+Verified normal PR71 merge bc91c41626ca018420e38fd1d255800e1c6326e7 and
+accepted tree61ccd617. Four actual-master workflows pass; core52339542529
+fails two security jobs on five newly published reachable Go1.26.11 advisories.
+Phase B is held at that failed gate. The separate Codex security candidate
+updates Go1.26.12, x/net0.64.0 and required graph, all active build/test pins,
+plus fail-closed compiler consistency checks. See the [gate and source-level
+long-download limits](R5_P2_SECURITY_GATE.md). Final SHA and actual tests belong
+to its new draft PR. Aether acceptance/integration/new-master validation are
+pending; candidate regression does not make the failed master qualified.
+No merge, Rorschach access, Railway, existing engine/data/backup/trust operation.
+PR69 historical failures and Issue68's unknown original cause remain preserved.

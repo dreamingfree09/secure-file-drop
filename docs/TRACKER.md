@@ -367,3 +367,12 @@ Codex branch from c2b2900. PR69 and retained failures are preserved. Actual host
 results and exact source identity belong to the new draft implementation PR;
 independent review is pending. No source readiness claim substitutes for blocked
 Rorschach, off-host recovery, public HTTPS or50/100GiB release qualification.
+
+
+## 2026-12-28 — R5-P2 Phase A security correction
+
+Actual masterbc91c416 has four successful workflows and failed core52339542529.
+[Separate correction and release gates](R5_P2_SECURITY_GATE.md): patched compiler/
+module floors and container/fixture consistency; independent review required.
+Software master NO-GO and infrastructure NO-GO remain. Do not claim the blocked
+Phase B master qualification has executed. No production or installation changes.

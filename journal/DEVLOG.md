@@ -723,3 +723,40 @@ old-session async leak. Pending/stored readback now also identifies ongoing
 server verification while retaining the unconfirmed/no-resubmit outcome.
 The earlier da4e484 hosted runs remain retained; current exact-head execution
 must be distinguished from superseded source and test-merge identities.
+
+
+## 2026-12-28 — SFD-R5-P2-SECURITY-GATE-20261228
+
+Producer/branch owner Codex; recipient independent Aether. Owner's Phase A
+requires a separate correction on genuine mandatory failure. Verified PR71
+normal mergebc91c416 (c2b2900/c02dee5 parents, tree61ccd617). All five fresh
+master workflows inspected: four SUCCESS, core52339542529 FAILURE. Both Go
+security jobs report GO-2026-7052/7051/7049/7039/7037 fixed by Go1.26.12;
+x/net companion fixes0.64.0. Runtime/lint skips after the failed gate and
+missing-artifact secondary failure are retained, not counted as acceptance.
+
+A new isolated Codex branch starts at that exact master. Existing no-origin
+checkout853b865/local changes and the persistent review clone/worktrees remain
+untouched. Prior temporary P1 checkout no longer exists; it was not recreated
+over another folder. Attaching the new primary clone to chat was unsupported
+(the app accepts registered linked worktrees); no project mapping changed.
+Workflow fixes are a separate normal commit. Root/helper module floors, default
+and pinned Go builder, fixture subprocess pins and module checksums are corrected.
+New contract rejects nine in-memory drift cases before runtime regression.
+No application authentication/upload/download feature or deployment policy change.
+
+Verified official portable Windows Go1.26.12 archive checksum before private
+temporary extraction; no PATH/registry/install/trust change. Local scanner0
+reachable/one module-only advisory and Node56/56 pass. Local Go backup fixture
+hard-link/symlink assertions fail under restricted Windows privileges; all
+paths are t.TempDir synthetic data. No privileged rerun or assertion skip.
+Unchanged tests are required in hosted Linux. Actual final results and SHA
+belong in the separate draft correction PR; master security/integration and
+Phase B remain held pending independent acceptance and fresh merged-master CI.
+
+Read-only source review also records30/31/32-minute download deadlines,24h link
+cap, managed per-request revocation, provider ETags, and protected POST's lack
+of Range/three-attempt accounting. Recommendations do not alter production
+configuration or relax code protection. Rorschach/off-host/50–100GiB and the
+original Issue68 unknown cause remain gates. No original engine, Proxmox,
+Railway, credential, network, trust, actual backup/data operation or merge.
