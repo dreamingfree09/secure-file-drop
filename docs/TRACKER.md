@@ -357,3 +357,13 @@ registration, ordinary10GiB accounts, digest-only capability/audit storage and
 atomic one-use redemption. Current source/hosted result identities belong in
 the separate draft PR; independent review/integration remain pending. Preserve
 default schema13/14/15, existing records, deployment and recovery boundaries.
+
+
+## 2026-11-18 — R5-P1 implementation candidate (Issue70)
+
+Bounded [legacy upload recovery](UPLOAD_RECOVERY.md), exact owned-file status
+lookup and fail-closed CDP interception acceptance are implemented on a new
+Codex branch from c2b2900. PR69 and retained failures are preserved. Actual hosted
+results and exact source identity belong to the new draft implementation PR;
+independent review is pending. No source readiness claim substitutes for blocked
+Rorschach, off-host recovery, public HTTPS or50/100GiB release qualification.

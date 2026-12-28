@@ -689,3 +689,37 @@ this discrepancy. Preserve both outcomes. Add only a bounded fixed-path/status
 receipt and boolean/count UI-state diagnostic on failure; never print complete
 URLs, query strings, bodies, headers, passwords or tokens. All existing browser
 and HTTP assertions remain unchanged. Cause and final acceptance are pending.
+
+
+## 2026-11-18 — SFD-R5-P1-UPLOAD-RECONCILIATION-20261118
+
+Producer/branch owner Codex; independent reviewer Aether. Owner authorises
+Issue70 actual correction after exact PR69 review6931464752. Verified GitHub
+master and fetched origin/master c2b2900503381c6bce3d2ba677f54ee5ae23be85; new
+branch codex/r5-p1-upload-reconciliation-20261118 preserves every prior worker
+and the original no-origin checkout. Workflow installation is a separate normal
+commit. Exact owned status/size/native-source digest readback replaces false
+failure after ambiguous upload; unknown stays unconfirmed, with no resend or
+deletion. CDP exact method/path/ID filtering and callback draining address the
+resumable-GET wildcard/detach race; residual warning is a failed gate.
+
+Initial local suite47/48 exposed an obsolete non-UUID metadata fixture before
+XHR creation; it now uses a canonical synthetic UUID while preserving the XHR
+abort and later-session isolation assertions. Subsequent54/54 tests passed;
+additional body-deadline and diagnostic-redaction checks follow. Two preparation
+helpers stopped on source-context assertions before applying their pending
+hook/wiring edits; copied test files were inspected and preserved. No runtime
+operation or original data was involved. Go is absent locally; Go/native/full
+backend/Windows/security/managed/resumable checks run in owned hosted CI. Final
+source and actual failures/passes belong to the canonical new draft PR handover.
+No merge, deployment, host command, network/trust/credential/backup operation.
+
+
+### R5-P1 same-document switch qualification
+
+Source review tightened the real account-switch case to retain the existing
+document, asserting its marker survives login, so navigation cannot hide an
+old-session async leak. Pending/stored readback now also identifies ongoing
+server verification while retaining the unconfirmed/no-resubmit outcome.
+The earlier da4e484 hosted runs remain retained; current exact-head execution
+must be distinguished from superseded source and test-merge identities.

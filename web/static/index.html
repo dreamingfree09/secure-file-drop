@@ -1118,6 +1118,7 @@ function resetSessionUI() {
   activeRequests.clear();
   for (const upload of activeUploads) upload.abort();
   activeUploads.clear();
+  legacyUploadPending.clear();
   selectedFile = currentUpload = null; uploadQueue = []; queuedKeys.clear();
   // Any old request belongs to the invalidated session. A later login must
   // never inherit the previous account's disabled send button.
@@ -1169,6 +1170,7 @@ let uploadQueue = [];
 let currentUpload = null;
 let lastDropAt = 0; // debounce for drop events
 const queuedKeys = new Set(); // global dedupe across events
+const legacyUploadPending = new Map(); // uncertain original identities, this session only
 
 // Load server configuration on page load
 async function loadConfig() {
@@ -1454,6 +1456,11 @@ async function uploadFile() {
   if (!selectedFile || !isLoggedIn || uploadInProgress) return;
   const file = selectedFile;
   const generation = sessionGeneration;
+  const uploadKey = `${file.name}|${file.size}`;
+  if (legacyUploadPending.has(uploadKey)) {
+    showAlert(document.getElementById('uploadAlert'), 'Upload result unconfirmed — refresh/check status; do not resubmit yet.', 'warning');
+    return;
+  }
   uploadInProgress = true;
 
   const progressContainer = document.getElementById('progressContainer');
@@ -1499,6 +1506,8 @@ async function uploadFile() {
 
     const meta = await metaRes.json();
     if (!isLoggedIn || generation !== sessionGeneration) return;
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(meta.id)) throw new Error('Invalid upload identity');
+    legacyUploadPending.set(uploadKey, meta.id);
 
     progressFill.style.width = '50%';
     progressText.textContent = 'Uploading file...';
@@ -1511,7 +1520,7 @@ async function uploadFile() {
     let lastTime = startTime;
     let lastLoaded = 0;
 
-    const upRes = await new Promise((resolve, reject) => {
+    const upRes = await new Promise((resolve) => {
       const xhr = new XMLHttpRequest();
       activeUploads.add(xhr);
       xhr.addEventListener('loadend', () => activeUploads.delete(xhr));
@@ -1584,14 +1593,14 @@ async function uploadFile() {
 
       xhr.addEventListener('load', () => {
         if (xhr.status >= 200 && xhr.status < 300) {
-          resolve({ ok: true });
+          resolve({ ok: true, status: xhr.status });
         } else {
-          reject(new Error('Upload failed'));
+          resolve({ ok: false, status: xhr.status });
         }
       });
 
-      xhr.addEventListener('error', () => reject(new Error('Upload failed')));
-      xhr.addEventListener('abort', () => reject(new Error('Upload aborted')));
+      xhr.addEventListener('error', () => resolve({ ok: false, status: 0 }));
+      xhr.addEventListener('abort', () => resolve({ ok: false, status: 0 }));
 
       xhr.open('POST', '/upload?id=' + meta.id);
       xhr.send(fd);
@@ -1599,7 +1608,33 @@ async function uploadFile() {
 
     if (!isLoggedIn || generation !== sessionGeneration) return;
     if (!upRes.ok) {
-      throw new Error('Failed to upload file');
+      progressText.textContent = 'Checking the original upload…';
+      const controller = new AbortController();
+      activeRequests.add(controller);
+      let outcome;
+      try {
+        outcome = await globalThis.SFDUploadRecovery?.reconcile({id:meta.id, file,
+          request:async (path, options) => {
+            // Keep the recovery signal attached through JSON/body consumption;
+            // sessionFetch's header-only lifetime is insufficient here.
+            const response = await fetch(path, {...options, credentials:'same-origin'});
+            if (!isLoggedIn || generation !== sessionGeneration) throw new DOMException('Session changed', 'AbortError');
+            if (response.status === 401) resetSessionUI();
+            return response;
+          },
+          current:() => isLoggedIn && generation === sessionGeneration, signal:controller.signal});
+      } finally { activeRequests.delete(controller); }
+      if (!isLoggedIn || generation !== sessionGeneration) return;
+      if (outcome !== 'confirmed') {
+        progressContainer.classList.remove('show');
+        uploadInProgress = false;
+        const failed = outcome === 'failed';
+        if (failed) { legacyUploadPending.delete(uploadKey); queuedKeys.delete(uploadKey); }
+        showAlert(uploadAlert, failed ? 'The server verified that this upload failed. No download link was created.' :
+          (outcome === 'pending' ? 'The server is still preparing or verifying this upload. ' : '') +
+          'Upload result unconfirmed — refresh/check status; do not resubmit yet.', failed ? 'error' : 'warning');
+        return;
+      }
     }
 
     progressFill.style.width = '80%';
@@ -1647,14 +1682,16 @@ async function uploadFile() {
       } catch (_) {}
 
       uploadInProgress = false;
+      legacyUploadPending.delete(uploadKey);
     }, 500);
 
   } catch (err) {
     if (!isLoggedIn || generation !== sessionGeneration) return;
     progressContainer.classList.remove('show');
     uploadInProgress = false;
-    showAlert(uploadAlert, 'Upload failed: ' + err.message, 'error');
-    console.error('Upload error:', err);
+    showAlert(uploadAlert, legacyUploadPending.has(uploadKey) ?
+      'Upload result unconfirmed — refresh/check status; do not resubmit yet.' :
+      'The upload could not be started. Check your connection and file settings.', 'warning');
   }
 }
 
@@ -2721,6 +2758,7 @@ function downloadQRCode() {
   link.href = canvas.toDataURL();
   link.click();
 }</script>
+<script src="/static/upload-recovery.js" defer></script>
 <script src="/static/resumable-v2.js" defer></script>
 <script src="/static/managed-links.js" defer></script>
 <link rel="stylesheet" href="/static/managed-links.css">
