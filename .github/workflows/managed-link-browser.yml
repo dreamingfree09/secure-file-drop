@@ -10,6 +10,10 @@ on:
       - 'internal/db/**'
       - 'tests/rorschach/**'
       - '.github/workflows/managed-link-browser.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'Dockerfile.backend'
+      - 'deploy/rorschach/compose.yml'
 permissions:
   contents: read
 jobs:
